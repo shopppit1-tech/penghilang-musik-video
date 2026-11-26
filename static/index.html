@@ -25,7 +25,7 @@ button:disabled{opacity:.5;cursor:wait}.status{margin-top:18px;white-space:pre-w
 <div class="connection" id="connection" role="status" aria-live="polite"></div>
 <p>Hilangkan musik latar dan pertahankan suara narasi menggunakan pemisahan audio AI.</p>
 <form id="form">
-<label class="drop">Pilih video dari perangkat<br><input id="video" type="file" accept="video/*" required></label>
+<label class="drop">Pilih video dari perangkat<br><input id="video" type="file" accept=".mp4,.mov,.mkv,.webm,video/mp4,video/quicktime,video/x-matroska,video/webm" required><br><span class="small">MP4, MOV, MKV, atau WEBM — maksimum 90 MB.</span></label>
 <button id="submit" type="submit">Hapus Musik</button>
 </form>
 <div class="status" id="status" aria-live="polite"></div>
@@ -33,6 +33,7 @@ button:disabled{opacity:.5;cursor:wait}.status{margin-top:18px;white-space:pre-w
 <p class="small">Catatan: proses AI berjalan di server dan bisa memerlukan beberapa menit. Hasil bergantung pada kualitas audio; musik yang bercampur kuat dengan suara narasi mungkin tidak terhapus sempurna.</p>
 <script>
 const form=document.querySelector('#form'), file=document.querySelector('#video'), btn=document.querySelector('#submit'), status=document.querySelector('#status');
+const MAX_UPLOAD_BYTES=90*1024*1024;
 const installBtn=document.querySelector('#install'), connection=document.querySelector('#connection');
 let installPrompt=null;
 function updateConnection(){const online=navigator.onLine;connection.textContent=online?'● Online':'● Offline — pemrosesan video perlu internet';connection.classList.toggle('offline',!online)}
@@ -42,6 +43,7 @@ window.addEventListener('appinstalled',()=>{installPrompt=null;installBtn.hidden
 installBtn.addEventListener('click',async()=>{if(!installPrompt){status.textContent='Android/Chrome: buka menu ⋮ lalu pilih “Instal aplikasi” atau “Tambahkan ke layar utama”. iPhone/iPad: buka menu Bagikan di Safari, lalu pilih “Tambahkan ke Layar Utama”.';return}installPrompt.prompt();const choice=await installPrompt.userChoice;if(choice.outcome==='accepted')installBtn.hidden=true;installPrompt=null});
 form.addEventListener('submit',async e=>{
  e.preventDefault(); if(!file.files.length)return;
+ if(file.files[0].size>MAX_UPLOAD_BYTES){status.textContent='Ukuran video maksimum 90 MB.';return}
  if(!navigator.onLine){status.textContent='Anda sedang offline. Sambungkan ke internet untuk memproses video.';return}
  btn.disabled=true; status.textContent='Mengunggah dan memisahkan suara… Mohon tunggu. Video panjang dapat membutuhkan waktu beberapa menit.';
  try{
